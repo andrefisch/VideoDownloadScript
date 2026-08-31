@@ -1,5 +1,17 @@
 #!/bin/bash
 
+# Update Python
+echo "Updating Python..."
+winget upgrade Python.Python.3.14 --accept-source-agreements --accept-package-agreements
+
+# Update yt-dlp
+echo "Updating yt-dlp..."
+python -m pip install --upgrade yt-dlp
+
+echo "yt-dlp version:"
+yt-dlp --version
+echo
+
 # Check if an argument was provided
 if [ -z "$1" ]; then
   echo "Usage: $0 <link or file>"
@@ -17,8 +29,14 @@ process_link() {
   #time yt-dlp -S vcodec:h264,res,acodec:aac -f 2493 $link
   # World Champs
   #time yt-dlp -S vcodec:h264,res,acodec:aac -f 609 $link
-  #Experiment for best video/audio, then merge them
-  time yt-dlp -f "bestvideo+bestaudio/best" $link
+  #Best for a FencingTV link
+  #time yt-dlp -f "bestvideo+bestaudio/best" $link
+  #Best for a YouTube link
+  time yt-dlp \
+  -f "bestvideo[vcodec^=avc1][ext=mp4]+bestaudio[ext=m4a]/bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best" \
+  --merge-output-format mp4 \
+  "$link"
+  python PlaySound.py
 }
 
 youtube_break() {
@@ -41,5 +59,3 @@ if [ -f "$input" ]; then
 else
   process_link "$input"
 fi
-
-python PlaySound.py
